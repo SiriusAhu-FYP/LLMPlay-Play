@@ -15,22 +15,22 @@ base_url = "https://www.dmxapi.cn/v1/"
 api_key = "${DMXAPI_API_KEY}"          # placeholder to read from .env file
 model = "gpt-5.2"
 
-# Tested models (2024-12-29):
+# Tested models (2024-12-29, real 2048 game test with 10 iterations):
 # Function Calling (native tool support):
-#   - gpt-4o                  100% success, avg 1.57s (recommended, fastest)
-#   - qwen3-vl-plus           100% success, avg 1.38s (recommended, fastest)
-#   - gpt-5.2                 100% success, avg 3.64s (recommended)
-#   - gemini-2.5-flash        100% success, avg 4.72s (good)
-#   - gemini-3-flash-preview  100% success, avg 4.61s (good)
-#   - claude-opus-4-5-20251101-thinking    100% success, avg 13.27s (slow)
-#   - claude-sonnet-4-5-20250929-thinking  100% success, avg 13.06s (slow)
-#   - glm-4.6v                 20% success (unstable, not recommended)
+#   - qwen3-vl-plus           100% success, avg 3.18s (fastest, recommended)
+#   - gemini-3-flash-preview  100% success, avg 3.55s (fast, recommended)
+#   - gpt-4o                  100% success, avg 4.24s (uses text fallback sometimes)
+#   - gpt-5.2                 100% success, avg 7.64s (medium speed)
+#   - gemini-2.5-flash         90% success, avg 10.32s (occasional timeout)
+#   - claude-opus-4-5-20251101-thinking    100% success, avg 17.48s (slow)
+#   - claude-sonnet-4-5-20250929-thinking  (slow, ~13s avg)
 #
 # Text Parsing (fallback mode, parses action from text):
-#   - grok-4.1-fast           100% success, avg 12.12s
-#   - GLM-4.1V-Thinking-Flash  80% success, avg 6.05s
+#   - grok-4.1-fast
+#   - GLM-4.1V-Thinking-Flash
 #
 # Not recommended:
+#   - glm-4.6v (unstable)
 #   - gpt-5 (token limit issues)
 
 [mcp]
