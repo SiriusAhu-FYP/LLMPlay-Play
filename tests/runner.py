@@ -92,9 +92,24 @@ def test_model(
             # Native tool calls
             if response.has_tool_calls:
                 tc = response.tool_calls[0]
+                tool_name = tc.name
+                tool_args = tc.arguments
+                
+                # Handle game_victory
+                if tool_name == "game_victory":
+                    print(f"VICTORY! ({elapsed:.2f}s)")
+                    result.native_tool_calls += 1
+                    result.notes = "Victory declared"
+                    break
+                
                 try:
-                    mcp_client.call_tool(tc.name, tc.arguments)
-                    print(f"NATIVE: {tc.name} ({elapsed:.2f}s)")
+                    mcp_client.call_tool(tool_name, tool_args)
+                    # Show move count for execute_moves
+                    if tool_name == "execute_moves":
+                        moves = tool_args.get("moves", [])
+                        print(f"NATIVE: {len(moves)} moves ({elapsed:.2f}s)")
+                    else:
+                        print(f"NATIVE: {tool_name} ({elapsed:.2f}s)")
                     result.native_tool_calls += 1
                     action_executed = True
                 except Exception as e:
@@ -107,7 +122,8 @@ def test_model(
                 parsed = parse_action_from_text(response.content)
                 if parsed:
                     try:
-                        mcp_client.call_tool(parsed, {})
+                        # Wrap single action in execute_moves
+                        mcp_client.call_tool("execute_moves", {"moves": [parsed]})
                         print(f"PARSED: {parsed} ({elapsed:.2f}s)")
                         result.parsed_tool_calls += 1
                         action_executed = True

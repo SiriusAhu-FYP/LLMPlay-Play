@@ -4,14 +4,16 @@ Push boxes onto target locations. You can only push, not pull.
 
 ## Tools
 
-- `move_up()` - move/push up
-- `move_down()` - move/push down
-- `move_left()` - move/push left
-- `move_right()` - move/push right
-- `reset_level()` - restart if stuck
+- `execute_moves(moves)` - Execute a sequence of moves, e.g. ["right", "up", "up", "left"]
+  Valid directions: "up", "down", "left", "right"
+- `reset_level()` - Restart if stuck
+- `game_victory()` - Call when all boxes are on targets
 
 ## Strategy
 
-Plan ahead. Avoid pushing boxes into corners. Work from outside in.
+1. Plan the complete solution before moving
+2. Avoid pushing boxes into corners (they get stuck)
+3. Work from outside edges inward
+4. Keep escape routes open
 
-Call ONE tool per turn.
+Analyze the puzzle and execute your planned moves.

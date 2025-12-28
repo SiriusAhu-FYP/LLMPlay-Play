@@ -82,27 +82,34 @@ def create_server(game_name: str | None = None) -> FastMCP:
         """Wait for specified duration."""
         return wait(seconds)
     
+    # Register game_victory for all games
+    @mcp.tool
+    def game_victory() -> dict:
+        """
+        Declare game victory. Call this when the game/level is completed.
+        This will end the current game session.
+        
+        Returns:
+            Victory status
+        """
+        return {"status": "victory", "message": "Game completed!"}
+    
     # Register game-specific tools
     if game_name.lower() == "2048":
         @mcp.tool
-        def move_up() -> str:
-            """Move tiles up."""
-            return game_2048_tools.move_up()
-        
-        @mcp.tool
-        def move_down() -> str:
-            """Move tiles down."""
-            return game_2048_tools.move_down()
-        
-        @mcp.tool
-        def move_left() -> str:
-            """Move tiles left."""
-            return game_2048_tools.move_left()
-        
-        @mcp.tool
-        def move_right() -> str:
-            """Move tiles right."""
-            return game_2048_tools.move_right()
+        def execute_moves(moves: list[str]) -> dict:
+            """
+            Execute a sequence of moves in order.
+            Plan multiple moves ahead and execute them all at once.
+            
+            Args:
+                moves: List of directions, e.g. ["left", "left", "down", "left"]
+                       Valid directions: "up", "down", "left", "right"
+            
+            Returns:
+                Execution result with count of moves executed
+            """
+            return game_2048_tools.execute_sequence(moves)
         
         logger.info("Registered 2048 game tools")
     
@@ -128,18 +135,6 @@ def create_server(game_name: str | None = None) -> FastMCP:
             return sokoban_tools.reset_level()
         
         logger.info("Registered sokoban game tools")
-    
-    # Register game_victory for all games
-    @mcp.tool
-    def game_victory() -> dict:
-        """
-        Declare game victory. Call this when the game/level is completed.
-        This will end the current game session.
-        
-        Returns:
-            Victory status
-        """
-        return {"status": "victory", "message": "Game completed!"}
     
     else:
         logger.warning(f"Unknown game: {game_name}, using general tools only")

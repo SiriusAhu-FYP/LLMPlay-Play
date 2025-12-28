@@ -205,10 +205,31 @@ def game_loop(
 
             # Execute each tool call
             for tc in response.tool_calls:
-                logger.info(f"Executing: {tc.name}({tc.arguments})")
+                tool_name = tc.name
+                tool_args = tc.arguments
+                
+                # Check for game victory
+                if tool_name == "game_victory":
+                    logger.info("Game victory declared!")
+                    conversation_history.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tc.id,
+                            "content": "Victory! Game completed.",
+                        }
+                    )
+                    logger.info("Game loop finished - Victory!")
+                    return  # Exit game loop
+                
+                # Log execution
+                if tool_name == "execute_moves":
+                    moves = tool_args.get("moves", [])
+                    logger.info(f"Executing: {tool_name} with {len(moves)} moves: {moves}")
+                else:
+                    logger.info(f"Executing: {tool_name}({tool_args})")
 
                 try:
-                    result = mcp_client.call_tool(tc.name, tc.arguments)
+                    result = mcp_client.call_tool(tool_name, tool_args)
                     logger.info(f"Result: {result}")
 
                     # Add tool result to history
@@ -216,7 +237,7 @@ def game_loop(
                         {
                             "role": "tool",
                             "tool_call_id": tc.id,
-                            "content": result,
+                            "content": str(result),
                         }
                     )
                 except Exception as e:
@@ -240,9 +261,9 @@ def game_loop(
                 logger.info(f"Parsed action from text: {parsed_action}")
                 no_tool_count = 0  # Reset on success
                 
-                # Create a synthetic tool call
+                # Create a synthetic tool call (wrap single action in execute_moves)
                 try:
-                    result = mcp_client.call_tool(parsed_action, {})
+                    result = mcp_client.call_tool("execute_moves", {"moves": [parsed_action]})
                     logger.info(f"Result: {result}")
                 except Exception as e:
                     logger.error(f"Tool execution failed: {e}")
@@ -258,7 +279,7 @@ def game_loop(
 
                 if no_tool_count >= 3:
                     logger.error("Model failed to provide actions 3 times.")
-                    logger.error("Supported models: gpt-4o, gpt-5.2, qwen3-vl-plus, glm-4.6v, claude-sonnet-4")
+                    logger.error("Supported models: gpt-4o, gpt-5.2, qwen3-vl-plus, claude-sonnet-4")
                     break
 
                 conversation_history.append(

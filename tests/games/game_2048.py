@@ -5,33 +5,53 @@
 GAME_NAME = "2048"
 
 TOOLS = [
-    {"type": "function", "function": {"name": "move_up", "description": "Move tiles up.", "parameters": {"properties": {}, "type": "object"}}},
-    {"type": "function", "function": {"name": "move_down", "description": "Move tiles down.", "parameters": {"properties": {}, "type": "object"}}},
-    {"type": "function", "function": {"name": "move_left", "description": "Move tiles left.", "parameters": {"properties": {}, "type": "object"}}},
-    {"type": "function", "function": {"name": "move_right", "description": "Move tiles right.", "parameters": {"properties": {}, "type": "object"}}},
-    {"type": "function", "function": {"name": "game_victory", "description": "Declare victory when reaching 2048 tile.", "parameters": {"properties": {}, "type": "object"}}},
+    {
+        "type": "function",
+        "function": {
+            "name": "execute_moves",
+            "description": "Execute a sequence of moves. Plan multiple moves ahead and execute them all at once.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "moves": {
+                        "type": "array",
+                        "items": {"type": "string", "enum": ["up", "down", "left", "right"]},
+                        "description": "List of move directions to execute in order",
+                    }
+                },
+                "required": ["moves"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "game_victory",
+            "description": "Declare victory when reaching 2048 tile.",
+            "parameters": {"type": "object", "properties": {}},
+        },
+    },
 ]
 
 SYSTEM_PROMPT = """You are a game-playing AI agent. Analyze the 2048 game screenshot and execute actions using the provided tools.
 
 ## Instructions
 1. Look at the game screenshot
-2. Briefly analyze the current state (1-2 sentences)
-3. Choose your action and call the appropriate tool
+2. Analyze the current state and plan your moves
+3. Call execute_moves with your planned sequence
 
-IMPORTANT: You MUST call one of the move tools. Do not just describe what you would do - actually call the tool."""
+IMPORTANT: Call execute_moves with a list of directions. Plan multiple moves ahead."""
 
 GAME_PROMPT = """# 2048 Game
 Merge tiles to reach 2048. Same numbers merge when pushed together.
 
 ## Tools
-- `move_up()` - slide tiles up
-- `move_down()` - slide tiles down  
-- `move_left()` - slide tiles left
-- `move_right()` - slide tiles right
-- `game_victory()` - call when you reach the 2048 tile
+- `execute_moves(moves)` - Execute a sequence like ["left", "left", "down", "left"]
+- `game_victory()` - Call when you reach 2048
 
 ## Strategy
-Keep highest tile in corner. Build chains along edges. Avoid random moves.
+1. Keep highest tile in corner (bottom-left recommended)
+2. Build chains along edges
+3. Plan multiple moves ahead
 
-Call ONE tool per turn."""
+Analyze the board and execute your planned moves."""
