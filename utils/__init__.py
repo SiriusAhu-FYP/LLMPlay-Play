@@ -9,6 +9,8 @@ from .screenshot import (
     capture_screen,
     capture_window,
     bring_window_to_front,
+    click_window_center,
+    focus_and_click,
     get_window_rect,
     save_screenshot,
 )
@@ -30,6 +32,8 @@ __all__ = [
     "capture_screen",
     "capture_window",
     "bring_window_to_front",
+    "click_window_center",
+    "focus_and_click",
     "get_window_rect",
     "save_screenshot",
     # Window discovery

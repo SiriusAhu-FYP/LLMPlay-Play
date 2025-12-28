@@ -3,6 +3,7 @@ LLMPlay-MVP main entry point.
 Game loop that captures screenshots, sends to VLM, and executes actions via MCP.
 """
 
+import json
 import os
 import sys
 import time
@@ -20,6 +21,8 @@ from utils import (
     compress_image_bytes,
     capture_window,
     bring_window_to_front,
+    click_window_center,
+    focus_and_click,
     save_screenshot,
     create_mcp_client,
     extract_directions,
@@ -77,24 +80,53 @@ def get_api_key(config: dict) -> str:
     return api_key
 
 
+def extract_recent_moves(conversation_history: list[dict]) -> list[str]:
+    """Extract recent moves from conversation history for context."""
+    moves = []
+    for msg in conversation_history:
+        if msg.get("role") == "tool":
+            content = msg.get("content", "")
+            # Parse tool results like {"executed":3,"total":3,"results":["down: OK","left: OK","down: OK"]}
+            if "executed" in content and "results" in content:
+                try:
+                    import json
+                    result = json.loads(content)
+                    for r in result.get("results", []):
+                        if ": OK" in r:
+                            moves.append(r.replace(": OK", ""))
+                except (json.JSONDecodeError, KeyError):
+                    pass
+    return moves[-10:]  # Last 10 moves
+
+
 def build_messages(
     system_prompt: str,
     game_prompt: str,
     image_data: str,
     conversation_history: list[dict],
+    iteration: int = 1,
 ) -> list[dict]:
     """Build messages list for LLM request."""
     messages = [{"role": "system", "content": f"{system_prompt}\n\n{game_prompt}"}]
 
-    # Add conversation history
-    messages.extend(conversation_history)
+    # Add conversation history (limit to recent exchanges to save tokens)
+    # Keep only the last few assistant+tool pairs
+    recent_history = conversation_history[-10:] if conversation_history else []
+    messages.extend(recent_history)
+
+    # Build context text
+    recent_moves = extract_recent_moves(conversation_history)
+    if recent_moves and iteration > 1:
+        context = f"Turn {iteration}. Your recent moves: {' → '.join(recent_moves)}. Analyze the result and plan your next moves."
+    else:
+        context = f"Turn {iteration}. This is the starting state. Analyze and plan your moves."
 
     # Add current screenshot
     messages.append(
         {
             "role": "user",
             "content": [
-                {"type": "text", "text": "Here is the current game state. Analyze and make your next move."},
+                {"type": "text", "text": context},
                 {"type": "image_url", "image_url": {"url": image_data}},
             ],
         }
@@ -142,6 +174,10 @@ def game_loop(
             logger.info(f"Reached max iterations ({max_iterations})")
             break
 
+        # Ensure window is focused and ready (handles notifications/interruptions)
+        focus_and_click(window_title)
+        time.sleep(0.2)
+
         # Capture screenshot
         screenshot_bytes = capture_window(window_title)
         if screenshot_bytes is None:
@@ -156,9 +192,9 @@ def game_loop(
         # Compress image
         image_data = compress_image_bytes(screenshot_bytes)
 
-        # Build messages
+        # Build messages with context
         messages = build_messages(
-            system_prompt, game_prompt, image_data, conversation_history
+            system_prompt, game_prompt, image_data, conversation_history, iteration
         )
 
         # Call LLM with tools
@@ -184,6 +220,17 @@ def game_loop(
         # Log response summary
         if response.content:
             logger.info(f"LLM content: {response.content[:100]}...")
+        
+        # If no content but has tool calls, print tool call info for visibility
+        if not response.content and response.has_tool_calls:
+            for tc in response.tool_calls:
+                if tc.name == "make_moves":
+                    moves = tc.arguments.get("moves", [])
+                    print(f"[Action] {' → '.join(moves)}")
+                elif tc.name == "game_victory":
+                    print("[Action] 🎉 Victory declared!")
+                else:
+                    print(f"[Action] {tc.name}({tc.arguments})")
 
         # Process tool calls
         if response.has_tool_calls:
@@ -197,7 +244,7 @@ def game_loop(
                     {
                         "id": tc.id,
                         "type": "function",
-                        "function": {"name": tc.name, "arguments": str(tc.arguments)},
+                        "function": {"name": tc.name, "arguments": json.dumps(tc.arguments)},
                     }
                     for tc in response.tool_calls
                 ]
@@ -346,14 +393,19 @@ def main():
 
     mcp_client = create_mcp_client(mcp_server_url)
 
-    # Find and focus game window
+    # Find and focus game window, click center to prepare
     logger.info(f"Looking for window: {window_title}")
     if not bring_window_to_front(window_title):
         logger.error(f"Could not find window: {window_title}")
         logger.error("Run window discovery: uv run python -m utils.window_discovery")
         sys.exit(1)
 
-    time.sleep(0.5)
+    time.sleep(0.3)
+    
+    # Click window center to ensure it's ready for input
+    click_window_center(window_title)
+    logger.info("Clicked window center - ready for game")
+    time.sleep(0.3)
 
     # Start game loop
     try:

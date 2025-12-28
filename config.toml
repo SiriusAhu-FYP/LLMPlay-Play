@@ -1,6 +1,7 @@
 [game]
 # Game name (must match a folder in prmpts/ and server/games/)
 # Available: "2048", "sokoban"
+# name = "2048"
 name = "sokoban"
 
 # Window title (use window_discovery.py to find this)
@@ -16,15 +17,15 @@ move_delay_ms = 100
 # Using DMXAPI with a model that supports tool calling
 base_url = "https://www.dmxapi.cn/v1/"
 api_key = "${DMXAPI_API_KEY}"          # placeholder to read from .env file
-model = "qwen3-vl-plus"
+model = "gemini-2.5-flash"
 
 [mcp]
 server_url = "http://localhost:8008"
 
 [safety]
-max_iterations = 11 # 10 as default for testing
+max_iterations = 10 # 10 as default for testing
 
-[logging] # Maximum iterations before auto-stop (0 for unlimited)
+[logging]
 # Log level: "DEBUG", "INFO", "WARNING", "ERROR"
 level = "INFO"
 

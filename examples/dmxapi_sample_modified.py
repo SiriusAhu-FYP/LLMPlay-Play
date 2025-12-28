@@ -6,10 +6,13 @@ import io
 import requests
 from PIL import Image
 
+import os
 # ============================================================================
 # 配置区域 (按需修改)
 # ============================================================================
-API_KEY = "sk-OGrmpiy2OOz5aYlOs408SDNCjCL3rVFwgar0gQoUmyibCpbo" 
+# 重要：不要在此处硬编码API密钥！
+# 推荐方式：从环境变量读取
+API_KEY = os.getenv("DMXAPI_API_KEY", "${DMXAPI_API_KEY}") 
 BASE_URL = "https://www.dmxapi.cn/v1"
 MODEL_NAME = "gpt-5.2"
 

@@ -46,8 +46,10 @@ BASE_URL = "https://www.dmxapi.cn/"
 # 聊天补全接口端点
 API_ENDPOINT = BASE_URL + "v1/chat/completions"
 
-# API 密钥（请替换为你的实际密钥）
-API_KEY = "sk-OGrmpiy2OOz5aYlOs408SDNCjCL3rVFwgar0gQoUmyibCpbo"
+# API 密钥（请替换为你的实际密钥，或使用环境变量 DMXAPI_API_KEY）
+# API_KEY = os.getenv("DMXAPI_API_KEY")  # 推荐方式：从环境变量读取
+# API_KEY = "your-api-key-here"  # 或者直接替换这里
+API_KEY = "${DMXAPI_API_KEY}"  # 使用环境变量占位符
 
 
 # ============================================================================

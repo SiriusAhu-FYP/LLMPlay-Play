@@ -1,17 +1,21 @@
 """
 Sokoban game specific MCP tools.
+
+These tools are designed to be registered with FastMCP's mcp.tool() decorator.
+Each function has proper type hints for automatic schema generation.
 """
 
-import tomllib
 import time
+import tomllib
 from pathlib import Path
+
 from server.general_tools import press_key
 
 
 def get_move_delay() -> float:
     """Get move delay from config.toml, default 100ms."""
     try:
-        config_path = Path(__file__).parent.parent.parent / "config.toml"
+        config_path = Path(__file__).parent.parent.parent.parent / "config.toml"
         if config_path.exists():
             with open(config_path, "rb") as f:
                 config = tomllib.load(f)
@@ -23,7 +27,19 @@ def get_move_delay() -> float:
 
 
 def make_moves(moves: list[str]) -> dict:
-    """Execute sequence: up/down/left/right."""
+    """
+    Execute a sequence of moves in Sokoban.
+    
+    Args:
+        moves: List of directions to execute. Valid values: "up", "down", "left", "right".
+               Recommended to pass 3-8 moves at once for efficiency.
+    
+    Returns:
+        Dictionary with execution results:
+        - executed: Number of moves successfully executed
+        - total: Total number of moves requested
+        - results: List of result strings for each move
+    """
     valid = {"up", "down", "left", "right"}
     delay = get_move_delay()
     results = []
@@ -40,13 +56,3 @@ def make_moves(moves: list[str]) -> dict:
             results.append(f"{move}: INVALID")
 
     return {"executed": executed, "total": len(moves), "results": results}
-
-
-def game_victory() -> dict:
-    """Declare level completed."""
-    return {"status": "victory", "message": "Level completed!"}
-
-
-def get_tools() -> list:
-    """Return list of sokoban game tools."""
-    return [make_moves, game_victory]

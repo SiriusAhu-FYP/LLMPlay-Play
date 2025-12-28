@@ -17,6 +17,12 @@ try:
 except ImportError:
     HAS_WIN32 = False
 
+try:
+    from pynput.mouse import Button, Controller as MouseController
+    HAS_PYNPUT = True
+except ImportError:
+    HAS_PYNPUT = False
+
 
 def get_window_rect(title: str) -> tuple[int, int, int, int] | None:
     """
@@ -86,6 +92,58 @@ def bring_window_to_front(title: str) -> bool:
     except Exception as e:
         logger.error(f"Failed to bring window to front: {e}")
         return False
+
+
+def click_window_center(title: str) -> bool:
+    """
+    Click at the center of a window.
+    
+    Args:
+        title: Window title to click
+        
+    Returns:
+        True if successful, False otherwise
+    """
+    if not HAS_PYNPUT:
+        logger.warning("pynput not available for clicking")
+        return False
+    
+    rect = get_window_rect(title)
+    if rect is None:
+        logger.warning(f"Window not found for clicking: {title}")
+        return False
+    
+    left, top, right, bottom = rect
+    center_x = (left + right) // 2
+    center_y = (top + bottom) // 2
+    
+    try:
+        mouse = MouseController()
+        mouse.position = (center_x, center_y)
+        time.sleep(0.05)
+        mouse.click(Button.left)
+        logger.debug(f"Clicked window center at ({center_x}, {center_y})")
+        return True
+    except Exception as e:
+        logger.error(f"Failed to click window center: {e}")
+        return False
+
+
+def focus_and_click(title: str) -> bool:
+    """
+    Bring window to front and click its center.
+    Use this to ensure the game window is ready for input.
+    
+    Args:
+        title: Window title
+        
+    Returns:
+        True if successful, False otherwise
+    """
+    if not bring_window_to_front(title):
+        return False
+    time.sleep(0.1)
+    return click_window_center(title)
 
 
 def capture_window(title: str) -> bytes | None:

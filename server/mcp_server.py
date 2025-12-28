@@ -1,16 +1,14 @@
 """
 MCP Server entry point.
-Exposes game-specific tools only.
+Exposes game-specific tools following FastMCP best practices.
 """
 
 import sys
 import tomllib
 from pathlib import Path
+
 from fastmcp import FastMCP
 from loguru import logger
-
-from server.games.game_2048 import tools as game_2048_tools
-from server.games.sokoban import tools as sokoban_tools
 
 
 def load_config() -> dict:
@@ -25,38 +23,47 @@ def load_config() -> dict:
 
 
 def create_server(game_name: str | None = None) -> FastMCP:
-    """Create MCP server with game-specific tools only."""
+    """
+    Create MCP server with game-specific tools.
+    
+    Following FastMCP best practices:
+    - Use mcp.tool() to register existing functions directly
+    - Avoid re-defining wrapper functions
+    - Keep tool definitions clean and focused
+    """
     if game_name is None:
         config = load_config()
         game_name = config.get("game", {}).get("name", "2048")
     
     mcp = FastMCP(name=f"LLMPlay-{game_name}")
     
-    # Victory tool for all games
-    @mcp.tool
+    # Register global victory tool
+    @mcp.tool(description="Call when game/level is completed successfully.")
     def game_victory() -> dict:
-        """Call when game/level is completed."""
+        """Signal that the game or level has been won."""
         return {"status": "victory", "message": "Game completed!"}
     
-    # Game-specific tools
-    if game_name.lower() == "2048":
-        @mcp.tool
-        def make_moves(moves: list[str]) -> dict:
-            """Execute sequence: up/down/left/right."""
-            return game_2048_tools.make_moves(moves)
-        
-        logger.info("Registered 2048 game tools")
+    # Register game-specific tools
+    game_name_lower = game_name.lower()
     
-    elif game_name.lower() == "sokoban":
-        @mcp.tool
-        def make_moves(moves: list[str]) -> dict:
-            """Execute sequence: up/down/left/right."""
-            return sokoban_tools.make_moves(moves)
-        
-        logger.info("Registered sokoban game tools")
+    if game_name_lower == "2048":
+        from server.games.game_2048.tools import make_moves
+        # Register the function directly with custom description
+        mcp.tool(
+            description="Execute multiple moves at once. Pass 3-8 directions like ['down','left','down','left']. Valid moves: up, down, left, right."
+        )(make_moves)
+        logger.info("Registered 2048 game tools: make_moves, game_victory")
+    
+    elif game_name_lower == "sokoban":
+        from server.games.sokoban.tools import make_moves
+        # Register the function directly with custom description
+        mcp.tool(
+            description="Execute multiple moves at once. Pass 3-8 directions like ['up','right','down','left']. Valid moves: up, down, left, right."
+        )(make_moves)
+        logger.info("Registered sokoban game tools: make_moves, game_victory")
     
     else:
-        logger.warning(f"Unknown game: {game_name}, no tools registered")
+        logger.warning(f"Unknown game: {game_name}, only game_victory tool registered")
     
     return mcp
 
