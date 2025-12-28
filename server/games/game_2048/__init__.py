@@ -1,5 +1,5 @@
 """2048 game tools package."""
 
-from .tools import move_up, move_down, move_left, move_right, get_tools
+from .tools import execute_sequence, get_tools
 
-__all__ = ["move_up", "move_down", "move_left", "move_right", "get_tools"]
+__all__ = ["execute_sequence", "get_tools"]
