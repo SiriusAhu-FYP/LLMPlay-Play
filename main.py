@@ -80,48 +80,67 @@ def get_api_key(config: dict) -> str:
     return api_key
 
 
-def extract_recent_moves(conversation_history: list[dict]) -> list[str]:
-    """Extract recent moves from conversation history for context."""
-    moves = []
-    for msg in conversation_history:
-        if msg.get("role") == "tool":
-            content = msg.get("content", "")
-            # Parse tool results like {"executed":3,"total":3,"results":["down: OK","left: OK","down: OK"]}
-            if "executed" in content and "results" in content:
-                try:
-                    import json
-                    result = json.loads(content)
-                    for r in result.get("results", []):
-                        if ": OK" in r:
-                            moves.append(r.replace(": OK", ""))
-                except (json.JSONDecodeError, KeyError):
-                    pass
-    return moves[-10:]  # Last 10 moves
+def build_decision_history(decision_history: list[dict]) -> str:
+    """
+    Build a human-readable summary of recent decisions and their outcomes.
+    
+    Args:
+        decision_history: List of {moves: [...], result: {...}, reasoning: str} dicts
+    
+    Returns:
+        Formatted string summarizing recent decisions for reflection
+    """
+    if not decision_history:
+        return ""
+    
+    lines = ["## Your Recent Decisions\n"]
+    
+    for i, decision in enumerate(decision_history[-5:], 1):  # Last 5 decisions
+        moves = decision.get("moves", [])
+        result = decision.get("result", {})
+        reasoning = decision.get("reasoning", "")
+        
+        executed = result.get("executed", 0)
+        total = result.get("total", 0)
+        
+        lines.append(f"**Turn {i}**:")
+        if reasoning:
+            lines.append(f"- Reasoning: {reasoning[:200]}...")
+        lines.append(f"- Moves: {' → '.join(moves)}")
+        lines.append(f"- Result: {executed}/{total} moves executed successfully")
+        lines.append("")
+    
+    lines.append("Reflect on these decisions: What worked? What didn't? How should you adjust?\n")
+    
+    return "\n".join(lines)
 
 
 def build_messages(
     system_prompt: str,
     game_prompt: str,
     image_data: str,
-    conversation_history: list[dict],
+    decision_history: list[dict],
     iteration: int = 1,
 ) -> list[dict]:
-    """Build messages list for LLM request."""
+    """
+    Build messages list for LLM request with rich context for reflection.
+    
+    This provides the LLM with:
+    1. System + game prompts
+    2. Recent decision history (moves, reasoning, results)
+    3. Current game state screenshot
+    """
     messages = [{"role": "system", "content": f"{system_prompt}\n\n{game_prompt}"}]
-
-    # Add conversation history (limit to recent exchanges to save tokens)
-    # Keep only the last few assistant+tool pairs
-    recent_history = conversation_history[-10:] if conversation_history else []
-    messages.extend(recent_history)
-
-    # Build context text
-    recent_moves = extract_recent_moves(conversation_history)
-    if recent_moves and iteration > 1:
-        context = f"Turn {iteration}. Your recent moves: {' → '.join(recent_moves)}. Analyze the result and plan your next moves."
+    
+    # Build context with decision history for reflection
+    if iteration == 1:
+        context = "This is the starting state. Analyze the game and plan your first moves."
     else:
-        context = f"Turn {iteration}. This is the starting state. Analyze and plan your moves."
-
-    # Add current screenshot
+        # Include decision history for reflection
+        history_summary = build_decision_history(decision_history)
+        context = f"Turn {iteration}.\n\n{history_summary}\nNow analyze the current state and decide your next moves."
+    
+    # Add current screenshot with context
     messages.append(
         {
             "role": "user",
@@ -131,7 +150,7 @@ def build_messages(
             ],
         }
     )
-
+    
     return messages
 
 
@@ -162,8 +181,9 @@ def game_loop(
     logger.info("Starting game loop...")
     logger.info(f"Max iterations: {max_iterations if max_iterations > 0 else 'unlimited'}")
 
-    # Conversation history for multi-turn
-    conversation_history: list[dict] = []
+    # Decision history for reflection (different from raw conversation history)
+    # Each entry: {moves: [...], result: {...}, reasoning: str}
+    decision_history: list[dict] = []
     no_tool_count = 0  # Track consecutive failures to call tools
 
     while True:
@@ -192,9 +212,9 @@ def game_loop(
         # Compress image
         image_data = compress_image_bytes(screenshot_bytes)
 
-        # Build messages with context
+        # Build messages with decision history for reflection
         messages = build_messages(
-            system_prompt, game_prompt, image_data, conversation_history, iteration
+            system_prompt, game_prompt, image_data, decision_history, iteration
         )
 
         # Call LLM with tools
@@ -237,20 +257,7 @@ def game_loop(
             no_tool_count = 0  # Reset on success
             logger.info(f"Tool calls: {len(response.tool_calls)}")
 
-            # Add assistant message with tool calls to history
-            assistant_msg = {"role": "assistant", "content": response.content}
-            if response.tool_calls:
-                assistant_msg["tool_calls"] = [
-                    {
-                        "id": tc.id,
-                        "type": "function",
-                        "function": {"name": tc.name, "arguments": json.dumps(tc.arguments)},
-                    }
-                    for tc in response.tool_calls
-                ]
-            conversation_history.append(assistant_msg)
-
-            # Execute each tool call
+            # Execute each tool call and record decision
             for tc in response.tool_calls:
                 tool_name = tc.name
                 tool_args = tc.arguments
@@ -258,13 +265,6 @@ def game_loop(
                 # Check for game victory
                 if tool_name == "game_victory":
                     logger.info("Game victory declared!")
-                    conversation_history.append(
-                        {
-                            "role": "tool",
-                            "tool_call_id": tc.id,
-                            "content": "Victory! Game completed.",
-                        }
-                    )
                     logger.info("Game loop finished - Victory!")
                     return  # Exit game loop
                 
@@ -278,24 +278,29 @@ def game_loop(
                 try:
                     result = mcp_client.call_tool(tool_name, tool_args)
                     logger.info(f"Result: {result}")
-
-                    # Add tool result to history
-                    conversation_history.append(
-                        {
-                            "role": "tool",
-                            "tool_call_id": tc.id,
-                            "content": str(result),
-                        }
-                    )
+                    
+                    # Record decision for reflection in next iteration
+                    if tool_name == "make_moves":
+                        try:
+                            result_dict = json.loads(result)
+                        except (json.JSONDecodeError, TypeError):
+                            result_dict = {"executed": 0, "total": len(moves), "error": str(result)}
+                        
+                        decision_history.append({
+                            "moves": moves,
+                            "result": result_dict,
+                            "reasoning": response.content[:500] if response.content else "",
+                        })
+                        
                 except Exception as e:
                     logger.error(f"Tool execution failed: {e}")
-                    conversation_history.append(
-                        {
-                            "role": "tool",
-                            "tool_call_id": tc.id,
-                            "content": f"Error: {e}",
-                        }
-                    )
+                    # Record failed decision
+                    if tool_name == "make_moves":
+                        decision_history.append({
+                            "moves": tool_args.get("moves", []),
+                            "result": {"executed": 0, "total": 0, "error": str(e)},
+                            "reasoning": response.content[:500] if response.content else "",
+                        })
 
             # Wait for action to take effect
             time.sleep(0.3)
@@ -312,12 +317,22 @@ def game_loop(
                 try:
                     result = mcp_client.call_tool("make_moves", {"moves": directions})
                     logger.info(f"Result: {result}")
+                    
+                    # Record decision for reflection
+                    try:
+                        result_dict = json.loads(result)
+                    except (json.JSONDecodeError, TypeError):
+                        result_dict = {"executed": 0, "total": len(directions), "error": str(result)}
+                    
+                    decision_history.append({
+                        "moves": directions,
+                        "result": result_dict,
+                        "reasoning": response.content[:500] if response.content else "",
+                    })
+                    
                 except Exception as e:
                     logger.error(f"Tool execution failed: {e}")
                 
-                conversation_history.append(
-                    {"role": "assistant", "content": response.content}
-                )
                 time.sleep(0.3)
             else:
                 # No direction found at all
@@ -329,14 +344,11 @@ def game_loop(
                     logger.error("Supported models: gpt-4o, gpt-5.2, qwen3-vl-plus, claude-sonnet-4")
                     break
 
-                conversation_history.append(
-                    {"role": "assistant", "content": response.content}
-                )
                 time.sleep(0.5)
 
-        # Keep conversation history manageable
-        if len(conversation_history) > 20:
-            conversation_history = conversation_history[-20:]
+        # Keep decision history manageable (last 10 decisions)
+        if len(decision_history) > 10:
+            decision_history = decision_history[-10:]
 
     logger.info("Game loop finished")
 
