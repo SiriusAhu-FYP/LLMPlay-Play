@@ -1,0 +1,51 @@
+[game]
+# Game name (must match a folder in prmpts/ and server/games/)
+# Available: "2048", "sokoban"
+name = "2048"
+
+# Window title (use window_discovery.py to find this)
+window_title = "2048 游戏 - 在线玩 — Mozilla Firefox"
+
+# =============================================================================
+# LLM Providers (OpenAI-compatible API)
+# =============================================================================
+# All providers use the same OpenAI-compatible format.
+# Just change base_url for different services:
+#   - OpenAI:     https://api.openai.com/v1/
+#   - Zhipu AI:   https://open.bigmodel.cn/api/paas/v4/
+#   - DMXAPI:     https://www.dmxapi.cn/v1/
+#   - Azure:      https://YOUR_RESOURCE.openai.azure.com/openai/deployments/YOUR_DEPLOYMENT/
+
+[llm]
+
+# Example: Using DMXAPI
+base_url = "https://www.dmxapi.cn/v1/"
+api_key = "${DMXAPI_API_KEY}" # placeholder to read from .env file
+model = "gpt-5.2"
+
+# =============================================================================
+# MCP Server
+# =============================================================================
+[mcp]
+server_url = "http://localhost:8008"
+
+# =============================================================================
+# Safety Settings
+# =============================================================================
+[safety]
+# Maximum iterations before auto-stop (0 for unlimited)
+max_iterations = 10 # 10 as default for testing
+
+# =============================================================================
+# Logging Settings
+# =============================================================================
+[logging]
+# Log level: "DEBUG", "INFO", "WARNING", "ERROR"
+level = "INFO"
+
+# Base log directory
+directory = "logs"
+
+# Save screenshots to log directory for each iteration
+# Screenshots will be saved in: logs/YYYY-MM-DD/YYYYMMDD_HHMMSS/screenshots/
+save_screenshots = true

@@ -1,0 +1,34 @@
+[game]
+# Game name (must match a folder in prmpts/ and server/games/)
+# Available: "2048", "sokoban"
+name = "2048"
+
+# Window title (use window_discovery.py to find this)
+window_title = "2048 游戏 - 在线玩 — Mozilla Firefox"
+
+# Route: "A" for VLM->TextLLM pipeline, "B" for VLM-only with tools
+route = "B"
+
+[llm]
+# Using DMXAPI with a model that supports tool calling
+base_url = "https://www.dmxapi.cn/v1/"
+api_key = "${DMXAPI_API_KEY}"          # placeholder to read from .env file
+model = "gpt-5.2"                         # Function calling: gpt-4o, gpt-5.2, qwen3-vl-plus, glm-4.6v, claude-*; Text parse: GLM-4.1V-Thinking-Flash, grok-*
+
+[mcp]
+server_url = "http://localhost:8008"
+
+[safety]
+# Maximum iterations before auto-stop (0 for unlimited)
+max_iterations = 10 # 10 as default for testing
+
+[logging]
+# Log level: "DEBUG", "INFO", "WARNING", "ERROR"
+level = "INFO"
+
+# Base log directory
+directory = "logs"
+
+# Save screenshots to log directory for each iteration
+# Screenshots will be saved in: logs/YYYY-MM-DD/YYYYMMDD_HHMMSS/screenshots/
+save_screenshots = true

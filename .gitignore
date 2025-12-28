@@ -13,4 +13,10 @@ wheels/
 .env
 
 # Temporary files
-tmp*
+tmp/
+
+# Logs (generated at runtime)
+logs/
+
+# Test images
+test_image.png
