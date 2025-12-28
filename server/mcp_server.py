@@ -85,29 +85,14 @@ def create_server(game_name: str | None = None) -> FastMCP:
     # Register game_victory for all games
     @mcp.tool
     def game_victory() -> dict:
-        """
-        Declare game victory. Call this when the game/level is completed.
-        This will end the current game session.
-        
-        Returns:
-            Victory status
-        """
+        """Call when game/level is completed."""
         return {"status": "victory", "message": "Game completed!"}
     
     # Register game-specific tools
     if game_name.lower() == "2048":
         @mcp.tool
         def make_moves(moves: list[str]) -> dict:
-            """
-            Execute a sequence of moves. Plan multiple moves ahead.
-            
-            Args:
-                moves: List of directions, e.g. ["left", "left", "down", "left"]
-                       Valid: "up", "down", "left", "right"
-            
-            Returns:
-                Result with count of moves executed
-            """
+            """Execute sequence: up/down/left/right."""
             return game_2048_tools.execute_sequence(moves)
         
         logger.info("Registered 2048 game tools")
@@ -115,21 +100,12 @@ def create_server(game_name: str | None = None) -> FastMCP:
     elif game_name.lower() == "sokoban":
         @mcp.tool
         def make_moves(moves: list[str]) -> dict:
-            """
-            Execute a sequence of moves. Plan your moves ahead.
-            
-            Args:
-                moves: List of directions, e.g. ["up", "right", "right", "down"]
-                       Valid: "up", "down", "left", "right"
-            
-            Returns:
-                Result with count of moves executed
-            """
+            """Execute sequence: up/down/left/right."""
             return sokoban_tools.execute_sequence(moves)
         
         @mcp.tool
         def reset_level() -> str:
-            """Reset current level if stuck."""
+            """Restart level."""
             return sokoban_tools.reset_level()
         
         logger.info("Registered sokoban game tools")
