@@ -13,7 +13,25 @@ route = "B"
 # Using DMXAPI with a model that supports tool calling
 base_url = "https://www.dmxapi.cn/v1/"
 api_key = "${DMXAPI_API_KEY}"          # placeholder to read from .env file
-model = "gpt-5.2"                         # Function calling: gpt-4o, gpt-5.2, qwen3-vl-plus, glm-4.6v, claude-*; Text parse: GLM-4.1V-Thinking-Flash, grok-*
+model = "gpt-5.2"
+
+# Tested models (2024-12-29):
+# Function Calling (native tool support):
+#   - gpt-4o                  100% success, avg 1.57s (recommended, fastest)
+#   - qwen3-vl-plus           100% success, avg 1.38s (recommended, fastest)
+#   - gpt-5.2                 100% success, avg 3.64s (recommended)
+#   - gemini-2.5-flash        100% success, avg 4.72s (good)
+#   - gemini-3-flash-preview  100% success, avg 4.61s (good)
+#   - claude-opus-4-5-20251101-thinking    100% success, avg 13.27s (slow)
+#   - claude-sonnet-4-5-20250929-thinking  100% success, avg 13.06s (slow)
+#   - glm-4.6v                 20% success (unstable, not recommended)
+#
+# Text Parsing (fallback mode, parses action from text):
+#   - grok-4.1-fast           100% success, avg 12.12s
+#   - GLM-4.1V-Thinking-Flash  80% success, avg 6.05s
+#
+# Not recommended:
+#   - gpt-5 (token limit issues)
 
 [mcp]
 server_url = "http://localhost:8008"
