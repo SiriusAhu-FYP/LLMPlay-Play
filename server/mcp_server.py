@@ -1,6 +1,6 @@
 """
 MCP Server entry point.
-Exposes game-specific tools based on config.
+Exposes game-specific tools only.
 """
 
 import sys
@@ -9,17 +9,6 @@ from pathlib import Path
 from fastmcp import FastMCP
 from loguru import logger
 
-# Import general tools
-from server.general_tools import (
-    press_key,
-    press_keys,
-    hold_key,
-    mouse_click,
-    mouse_move,
-    wait,
-)
-
-# Import game-specific tools
 from server.games.game_2048 import tools as game_2048_tools
 from server.games.sokoban import tools as sokoban_tools
 
@@ -36,59 +25,20 @@ def load_config() -> dict:
 
 
 def create_server(game_name: str | None = None) -> FastMCP:
-    """
-    Create MCP server with tools for the specified game.
-    
-    Args:
-        game_name: Game name (e.g., '2048', 'sokoban'). If None, load from config.
-        
-    Returns:
-        Configured FastMCP server
-    """
+    """Create MCP server with game-specific tools only."""
     if game_name is None:
         config = load_config()
         game_name = config.get("game", {}).get("name", "2048")
     
     mcp = FastMCP(name=f"LLMPlay-{game_name}")
     
-    # Register general tools
-    @mcp.tool
-    def key_press(key: str) -> str:
-        """Press a key."""
-        return press_key(key)
-    
-    @mcp.tool
-    def key_sequence(keys: list[str], delay: float = 0.05) -> str:
-        """Press multiple keys in sequence."""
-        return press_keys(keys, delay)
-    
-    @mcp.tool
-    def key_hold(key: str, duration: float = 0.1) -> str:
-        """Hold a key for a duration."""
-        return hold_key(key, duration)
-    
-    @mcp.tool
-    def click(x: int, y: int, button: str = "left") -> str:
-        """Click mouse at position."""
-        return mouse_click(x, y, button)
-    
-    @mcp.tool
-    def move_mouse(x: int, y: int) -> str:
-        """Move mouse to position."""
-        return mouse_move(x, y)
-    
-    @mcp.tool
-    def pause(seconds: float) -> str:
-        """Wait for specified duration."""
-        return wait(seconds)
-    
-    # Register game_victory for all games
+    # Victory tool for all games
     @mcp.tool
     def game_victory() -> dict:
         """Call when game/level is completed."""
         return {"status": "victory", "message": "Game completed!"}
     
-    # Register game-specific tools
+    # Game-specific tools
     if game_name.lower() == "2048":
         @mcp.tool
         def make_moves(moves: list[str]) -> dict:
@@ -106,7 +56,7 @@ def create_server(game_name: str | None = None) -> FastMCP:
         logger.info("Registered sokoban game tools")
     
     else:
-        logger.warning(f"Unknown game: {game_name}, using general tools only")
+        logger.warning(f"Unknown game: {game_name}, no tools registered")
     
     return mcp
 
@@ -117,9 +67,7 @@ def main():
     game_name = config.get("game", {}).get("name", "2048")
     mcp_config = config.get("mcp", {})
     
-    # Parse server URL for host/port
     server_url = mcp_config.get("server_url", "http://localhost:8008")
-    # Extract port from URL
     port = 8008
     if ":" in server_url.split("//")[-1]:
         port = int(server_url.split(":")[-1].rstrip("/"))
