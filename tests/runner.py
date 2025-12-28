@@ -104,8 +104,8 @@ def test_model(
                 
                 try:
                     mcp_client.call_tool(tool_name, tool_args)
-                    # Show move count for execute_moves
-                    if tool_name == "execute_moves":
+                    # Show move count for make_moves
+                    if tool_name == "make_moves":
                         moves = tool_args.get("moves", [])
                         print(f"NATIVE: {len(moves)} moves ({elapsed:.2f}s)")
                     else:
@@ -122,8 +122,8 @@ def test_model(
                 parsed = parse_action_from_text(response.content)
                 if parsed:
                     try:
-                        # Wrap single action in execute_moves
-                        mcp_client.call_tool("execute_moves", {"moves": [parsed]})
+                        # Wrap single action in make_moves
+                        mcp_client.call_tool("make_moves", {"moves": [parsed]})
                         print(f"PARSED: {parsed} ({elapsed:.2f}s)")
                         result.parsed_tool_calls += 1
                         action_executed = True

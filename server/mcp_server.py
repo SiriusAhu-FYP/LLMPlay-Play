@@ -97,17 +97,16 @@ def create_server(game_name: str | None = None) -> FastMCP:
     # Register game-specific tools
     if game_name.lower() == "2048":
         @mcp.tool
-        def execute_moves(moves: list[str]) -> dict:
+        def make_moves(moves: list[str]) -> dict:
             """
-            Execute a sequence of moves in order.
-            Plan multiple moves ahead and execute them all at once.
+            Execute a sequence of moves. Plan multiple moves ahead.
             
             Args:
                 moves: List of directions, e.g. ["left", "left", "down", "left"]
-                       Valid directions: "up", "down", "left", "right"
+                       Valid: "up", "down", "left", "right"
             
             Returns:
-                Execution result with count of moves executed
+                Result with count of moves executed
             """
             return game_2048_tools.execute_sequence(moves)
         
@@ -115,17 +114,16 @@ def create_server(game_name: str | None = None) -> FastMCP:
     
     elif game_name.lower() == "sokoban":
         @mcp.tool
-        def execute_moves(moves: list[str]) -> dict:
+        def make_moves(moves: list[str]) -> dict:
             """
-            Execute a sequence of moves in order.
-            Plan your moves and execute them all at once.
+            Execute a sequence of moves. Plan your moves ahead.
             
             Args:
                 moves: List of directions, e.g. ["up", "right", "right", "down"]
-                       Valid directions: "up", "down", "left", "right"
+                       Valid: "up", "down", "left", "right"
             
             Returns:
-                Execution result with count of moves executed
+                Result with count of moves executed
             """
             return sokoban_tools.execute_sequence(moves)
         

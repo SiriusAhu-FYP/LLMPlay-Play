@@ -8,8 +8,8 @@ TOOLS = [
     {
         "type": "function",
         "function": {
-            "name": "execute_moves",
-            "description": "Execute a sequence of moves. Plan multiple moves ahead and execute them all at once.",
+            "name": "make_moves",
+            "description": "Execute a sequence of moves. Plan multiple moves ahead.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -38,15 +38,15 @@ SYSTEM_PROMPT = """You are a game-playing AI agent. Analyze the 2048 game screen
 ## Instructions
 1. Look at the game screenshot
 2. Analyze the current state and plan your moves
-3. Call execute_moves with your planned sequence
+3. Call make_moves with your planned sequence
 
-IMPORTANT: Call execute_moves with a list of directions. Plan multiple moves ahead."""
+IMPORTANT: Call make_moves with a list of directions. Plan multiple moves ahead."""
 
 GAME_PROMPT = """# 2048 Game
 Merge tiles to reach 2048. Same numbers merge when pushed together.
 
 ## Tools
-- `execute_moves(moves)` - Execute a sequence like ["left", "left", "down", "left"]
+- `make_moves(moves)` - Execute a sequence like ["left", "left", "down", "left"]
 - `game_victory()` - Call when you reach 2048
 
 ## Strategy

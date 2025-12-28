@@ -5,13 +5,13 @@ Supports action sequences and victory detection.
 
 GAME_NAME = "sokoban"
 
-# Tools for Sokoban - using execute_moves for sequences
+# Tools for Sokoban - using make_moves for sequences
 TOOLS = [
     {
         "type": "function",
         "function": {
-            "name": "execute_moves",
-            "description": "Execute a sequence of moves. Plan your moves and execute them all at once.",
+            "name": "make_moves",
+            "description": "Execute a sequence of moves. Plan your moves ahead.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -29,7 +29,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "game_victory",
-            "description": "Declare victory when all boxes are on target locations. Call this to end the game.",
+            "description": "Declare victory when all boxes are on target locations.",
             "parameters": {"type": "object", "properties": {}},
         },
     },
@@ -54,14 +54,14 @@ SYSTEM_PROMPT = """You are a Sokoban puzzle solver. Analyze the game screenshot 
 ## Instructions
 1. Identify: player position, box positions, target locations, walls
 2. Plan a sequence of moves to push boxes onto targets
-3. Call execute_moves with your planned sequence
+3. Call make_moves with your planned sequence
 
-IMPORTANT: Call execute_moves with a list of directions. If all boxes are on targets, call game_victory."""
+IMPORTANT: Call make_moves with a list of directions. If all boxes are on targets, call game_victory."""
 
 GAME_PROMPT = """# Sokoban Puzzle
 
 ## Tools
-- `execute_moves(moves)` - Execute a sequence like ["right", "up", "up", "left"]
+- `make_moves(moves)` - Execute a sequence like ["right", "up", "up", "left"]
 - `game_victory()` - Call when level is complete (all boxes on targets)
 - `reset_level()` - Restart if stuck
 

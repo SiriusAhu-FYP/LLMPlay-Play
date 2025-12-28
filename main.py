@@ -222,7 +222,7 @@ def game_loop(
                     return  # Exit game loop
                 
                 # Log execution
-                if tool_name == "execute_moves":
+                if tool_name == "make_moves":
                     moves = tool_args.get("moves", [])
                     logger.info(f"Executing: {tool_name} with {len(moves)} moves: {moves}")
                 else:
@@ -261,9 +261,9 @@ def game_loop(
                 logger.info(f"Parsed action from text: {parsed_action}")
                 no_tool_count = 0  # Reset on success
                 
-                # Create a synthetic tool call (wrap single action in execute_moves)
+                # Create a synthetic tool call (wrap single action in make_moves)
                 try:
-                    result = mcp_client.call_tool("execute_moves", {"moves": [parsed_action]})
+                    result = mcp_client.call_tool("make_moves", {"moves": [parsed_action]})
                     logger.info(f"Result: {result}")
                 except Exception as e:
                     logger.error(f"Tool execution failed: {e}")

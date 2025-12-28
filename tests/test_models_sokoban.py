@@ -130,11 +130,11 @@ def test_model_sokoban(
                     result.errors.append(f"Reset failed: {str(e)[:20]}")
                 time.sleep(0.5)
 
-            elif tool_name == "execute_moves":
+            elif tool_name == "make_moves":
                 moves = tool_args.get("moves", [])
                 move_count = len(moves)
                 try:
-                    exec_result = mcp_client.call_tool("execute_moves", {"moves": moves})
+                    exec_result = mcp_client.call_tool("make_moves", {"moves": moves})
                     result.total_moves += move_count
                     print(f"MOVES: {move_count} ({elapsed:.2f}s) -> {moves[:5]}{'...' if len(moves) > 5 else ''}")
                 except Exception as e:
