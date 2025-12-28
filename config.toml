@@ -7,6 +7,11 @@ name = "sokoban"
 # window_title = "2048 游戏 - 在线玩 — Mozilla Firefox"
 window_title = "Play Sokoban Online — A Fresh Take on the Classic Puzzle Challenge — Mozilla Firefox"
 
+[gameplay]
+# Delay between each individual key press in milliseconds
+# This gives the game time to animate and register moves
+move_delay_ms = 100
+
 [llm]
 # Using DMXAPI with a model that supports tool calling
 base_url = "https://www.dmxapi.cn/v1/"
