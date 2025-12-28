@@ -93,7 +93,7 @@ def create_server(game_name: str | None = None) -> FastMCP:
         @mcp.tool
         def make_moves(moves: list[str]) -> dict:
             """Execute sequence: up/down/left/right."""
-            return game_2048_tools.execute_sequence(moves)
+            return game_2048_tools.make_moves(moves)
         
         logger.info("Registered 2048 game tools")
     
@@ -101,12 +101,7 @@ def create_server(game_name: str | None = None) -> FastMCP:
         @mcp.tool
         def make_moves(moves: list[str]) -> dict:
             """Execute sequence: up/down/left/right."""
-            return sokoban_tools.execute_sequence(moves)
-        
-        @mcp.tool
-        def reset_level() -> str:
-            """Restart level."""
-            return sokoban_tools.reset_level()
+            return sokoban_tools.make_moves(moves)
         
         logger.info("Registered sokoban game tools")
     

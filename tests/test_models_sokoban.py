@@ -121,15 +121,6 @@ def test_model_sokoban(
                 result.attempts = attempt
                 break
 
-            elif tool_name == "reset_level":
-                print(f"RESET ({elapsed:.2f}s)")
-                result.resets += 1
-                try:
-                    mcp_client.call_tool("reset_level", {})
-                except Exception as e:
-                    result.errors.append(f"Reset failed: {str(e)[:20]}")
-                time.sleep(0.5)
-
             elif tool_name == "make_moves":
                 moves = tool_args.get("moves", [])
                 move_count = len(moves)
@@ -236,13 +227,7 @@ def main():
             time.sleep(0.5)
 
             # Reset level before each model
-            print(f"\nResetting level for {model}...")
-            try:
-                mcp_client.call_tool("reset_level", {})
-            except:
-                pass
-            time.sleep(1)
-
+            print(f"\nStarting test for {model}...")
             result = test_model_sokoban(
                 model=model,
                 llm_client=llm_client,

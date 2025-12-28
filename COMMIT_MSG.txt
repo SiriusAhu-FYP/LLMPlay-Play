@@ -1,0 +1,5 @@
+fix: update game __init__.py exports after tool simplification
+
+Update exports to match simplified tools.py:
+- 2048: export execute_sequence only
+- Sokoban: export execute_sequence, reset_level, game_victory

@@ -1,24 +1,22 @@
 """
 Sokoban game test configuration.
-Supports action sequences and victory detection.
 """
 
 GAME_NAME = "sokoban"
 
-# Tools for Sokoban - using make_moves for sequences
 TOOLS = [
     {
         "type": "function",
         "function": {
             "name": "make_moves",
-            "description": "Execute a sequence of moves. Plan your moves ahead.",
+            "description": "Execute sequence: up/down/left/right.",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "moves": {
                         "type": "array",
                         "items": {"type": "string", "enum": ["up", "down", "left", "right"]},
-                        "description": "List of move directions to execute in order",
+                        "description": "List of move directions",
                     }
                 },
                 "required": ["moves"],
@@ -29,50 +27,38 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "game_victory",
-            "description": "Declare victory when all boxes are on target locations.",
-            "parameters": {"type": "object", "properties": {}},
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "reset_level",
-            "description": "Reset the level if stuck or made a mistake.",
+            "description": "Call when all boxes are on targets.",
             "parameters": {"type": "object", "properties": {}},
         },
     },
 ]
 
-SYSTEM_PROMPT = """You are a Sokoban puzzle solver. Analyze the game screenshot and plan your moves.
+SYSTEM_PROMPT = """You are a Sokoban puzzle solver.
 
-## Game Rules
-- Push boxes (usually brown/orange squares) onto target locations (usually marked spots)
-- You can only PUSH boxes, never pull
-- You cannot push two boxes at once
-- Boxes pushed into corners are stuck forever
+## Rules
+- Push boxes onto target locations
+- You can only push, never pull
+- Boxes in corners are stuck forever
 
 ## Instructions
-1. Identify: player position, box positions, target locations, walls
-2. Plan a sequence of moves to push boxes onto targets
-3. Call make_moves with your planned sequence
+1. Analyze the puzzle
+2. Plan your moves
+3. Call make_moves with your sequence
 
-IMPORTANT: Call make_moves with a list of directions. If all boxes are on targets, call game_victory."""
+When all boxes are on targets: call game_victory."""
 
-GAME_PROMPT = """# Sokoban Puzzle
+GAME_PROMPT = """# Sokoban
 
 ## Tools
-- `make_moves(moves)` - Execute a sequence like ["right", "up", "up", "left"]
-- `game_victory()` - Call when level is complete (all boxes on targets)
-- `reset_level()` - Restart if stuck
+- make_moves(moves) - Execute sequence like ["right", "up", "left"]
+- game_victory() - Call when level is complete
 
 ## Strategy
-1. Work backwards from targets
-2. Keep boxes mobile (avoid corners)
-3. Push boxes along walls toward targets
-4. Plan multiple moves ahead
+1. Plan before moving
+2. Avoid corners
+3. Work from outside in
 
-Analyze the screenshot and execute your planned moves."""
+Execute your planned moves."""
 
 
-# Sokoban-specific test parameters
-MAX_ATTEMPTS = 50  # Maximum move sequences before giving up
+MAX_ATTEMPTS = 50

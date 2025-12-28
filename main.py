@@ -22,7 +22,7 @@ from utils import (
     bring_window_to_front,
     save_screenshot,
     create_mcp_client,
-    parse_action_from_text,
+    extract_directions,
 )
 
 load_dotenv()
@@ -254,16 +254,16 @@ def game_loop(
             time.sleep(0.3)
 
         else:
-            # No tool calls - try parsing action from text (fallback for models without function calling)
-            parsed_action = parse_action_from_text(response.content)
+            # No tool calls - try parsing directions from text (fallback for models without function calling)
+            directions = extract_directions(response.content)
             
-            if parsed_action:
-                logger.info(f"Parsed action from text: {parsed_action}")
+            if directions:
+                logger.info(f"Parsed directions from text: {directions}")
                 no_tool_count = 0  # Reset on success
                 
-                # Create a synthetic tool call (wrap single action in make_moves)
+                # Create a synthetic tool call with all directions
                 try:
-                    result = mcp_client.call_tool("make_moves", {"moves": [parsed_action]})
+                    result = mcp_client.call_tool("make_moves", {"moves": directions})
                     logger.info(f"Result: {result}")
                 except Exception as e:
                     logger.error(f"Tool execution failed: {e}")
@@ -273,12 +273,12 @@ def game_loop(
                 )
                 time.sleep(0.3)
             else:
-                # No action found at all
+                # No direction found at all
                 no_tool_count += 1
-                logger.warning(f"No action found in response ({no_tool_count}/3)")
+                logger.warning(f"No direction found in response ({no_tool_count}/3)")
 
                 if no_tool_count >= 3:
-                    logger.error("Model failed to provide actions 3 times.")
+                    logger.error("Model failed to provide directions 3 times.")
                     logger.error("Supported models: gpt-4o, gpt-5.2, qwen3-vl-plus, claude-sonnet-4")
                     break
 

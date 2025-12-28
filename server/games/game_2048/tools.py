@@ -1,7 +1,5 @@
 """
 2048 game specific MCP tools.
-Uses arrow keys to control the game.
-Supports both single moves and action sequences.
 """
 
 import tomllib
@@ -18,44 +16,32 @@ def get_move_delay() -> float:
             with open(config_path, "rb") as f:
                 config = tomllib.load(f)
             delay_ms = config.get("gameplay", {}).get("move_delay_ms", 100)
-            return delay_ms / 1000.0  # Convert ms to seconds
+            return delay_ms / 1000.0
     except Exception:
         pass
-    return 0.1  # Default 100ms
+    return 0.1
 
 
-def execute_sequence(moves: list[str]) -> dict:
-    """
-    Execute a sequence of moves.
-
-    Args:
-        moves: List of move directions ('up', 'down', 'left', 'right')
-
-    Returns:
-        dict with executed_count and results
-    """
-    valid_moves = {"up", "down", "left", "right"}
+def make_moves(moves: list[str]) -> dict:
+    """Execute sequence: up/down/left/right."""
+    valid = {"up", "down", "left", "right"}
     delay = get_move_delay()
     results = []
     executed = 0
 
     for move in moves:
-        move_lower = move.lower().strip()
-        if move_lower in valid_moves:
-            press_key(move_lower)
-            results.append(f"{move_lower}: OK")
+        m = move.lower().strip()
+        if m in valid:
+            press_key(m)
+            results.append(f"{m}: OK")
             executed += 1
             time.sleep(delay)
         else:
             results.append(f"{move}: INVALID")
 
-    return {
-        "executed_count": executed,
-        "total_requested": len(moves),
-        "results": results,
-    }
+    return {"executed": executed, "total": len(moves), "results": results}
 
 
-def get_tools() -> list[callable]:
+def get_tools() -> list:
     """Return list of 2048 game tools."""
-    return [execute_sequence]
+    return [make_moves]

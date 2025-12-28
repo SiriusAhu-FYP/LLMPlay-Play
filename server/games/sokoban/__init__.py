@@ -1,5 +1,5 @@
 """Sokoban game tools package."""
 
-from .tools import execute_sequence, reset_level, game_victory, get_tools
+from .tools import make_moves, game_victory, get_tools
 
-__all__ = ["execute_sequence", "reset_level", "game_victory", "get_tools"]
+__all__ = ["make_moves", "game_victory", "get_tools"]

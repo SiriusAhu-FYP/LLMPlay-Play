@@ -2,7 +2,7 @@
 Utils package for LLMPlay-MVP.
 """
 
-from .action_parser import parse_action_from_text
+from .action_parser import extract_directions
 from .llm import LLMClient, LLMResponse, ToolCall, compress_image, compress_image_bytes
 from .mcp_client import MCPToolClient, create_mcp_client
 from .screenshot import (
@@ -22,7 +22,7 @@ __all__ = [
     "compress_image",
     "compress_image_bytes",
     # Action parsing
-    "parse_action_from_text",
+    "extract_directions",
     # MCP
     "MCPToolClient",
     "create_mcp_client",
