@@ -17,10 +17,9 @@ model = "qwen3-vl-plus"
 server_url = "http://localhost:8008"
 
 [safety]
-# Maximum iterations before auto-stop (0 for unlimited)
-max_iterations = 5 # 10 as default for testing
+max_iterations = 11 # 10 as default for testing
 
-[logging]
+[logging] # Maximum iterations before auto-stop (0 for unlimited)
 # Log level: "DEBUG", "INFO", "WARNING", "ERROR"
 level = "INFO"
 

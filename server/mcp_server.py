@@ -108,38 +108,14 @@ def create_server(game_name: str | None = None) -> FastMCP:
     
     elif game_name.lower() == "sokoban":
         @mcp.tool
-        def move_up() -> str:
-            """Move player up."""
-            return sokoban_tools.move_up()
-        
-        @mcp.tool
-        def move_down() -> str:
-            """Move player down."""
-            return sokoban_tools.move_down()
-        
-        @mcp.tool
-        def move_left() -> str:
-            """Move player left."""
-            return sokoban_tools.move_left()
-        
-        @mcp.tool
-        def move_right() -> str:
-            """Move player right."""
-            return sokoban_tools.move_right()
-        
-        @mcp.tool
-        def reset_level() -> str:
-            """Reset current level."""
-            return sokoban_tools.reset_level()
-        
-        @mcp.tool
         def execute_moves(moves: list[str]) -> dict:
             """
             Execute a sequence of moves in order.
-            Use this to execute multiple planned moves at once.
+            Plan your moves and execute them all at once.
             
             Args:
                 moves: List of directions, e.g. ["up", "right", "right", "down"]
+                       Valid directions: "up", "down", "left", "right"
             
             Returns:
                 Execution result with count of moves executed
@@ -147,17 +123,23 @@ def create_server(game_name: str | None = None) -> FastMCP:
             return sokoban_tools.execute_sequence(moves)
         
         @mcp.tool
-        def game_victory() -> dict:
-            """
-            Declare game victory. Call this when all boxes are on target locations.
-            This will end the current game session.
-            
-            Returns:
-                Victory status
-            """
-            return sokoban_tools.game_victory()
+        def reset_level() -> str:
+            """Reset current level if stuck."""
+            return sokoban_tools.reset_level()
         
         logger.info("Registered sokoban game tools")
+    
+    # Register game_victory for all games
+    @mcp.tool
+    def game_victory() -> dict:
+        """
+        Declare game victory. Call this when the game/level is completed.
+        This will end the current game session.
+        
+        Returns:
+            Victory status
+        """
+        return {"status": "victory", "message": "Game completed!"}
     
     else:
         logger.warning(f"Unknown game: {game_name}, using general tools only")
