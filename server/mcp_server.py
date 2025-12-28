@@ -132,6 +132,31 @@ def create_server(game_name: str | None = None) -> FastMCP:
             """Reset current level."""
             return sokoban_tools.reset_level()
         
+        @mcp.tool
+        def execute_moves(moves: list[str]) -> dict:
+            """
+            Execute a sequence of moves in order.
+            Use this to execute multiple planned moves at once.
+            
+            Args:
+                moves: List of directions, e.g. ["up", "right", "right", "down"]
+            
+            Returns:
+                Execution result with count of moves executed
+            """
+            return sokoban_tools.execute_sequence(moves)
+        
+        @mcp.tool
+        def game_victory() -> dict:
+            """
+            Declare game victory. Call this when all boxes are on target locations.
+            This will end the current game session.
+            
+            Returns:
+                Victory status
+            """
+            return sokoban_tools.game_victory()
+        
         logger.info("Registered sokoban game tools")
     
     else:

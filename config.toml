@@ -1,44 +1,24 @@
 [game]
 # Game name (must match a folder in prmpts/ and server/games/)
 # Available: "2048", "sokoban"
-name = "2048"
+name = "sokoban"
 
 # Window title (use window_discovery.py to find this)
-window_title = "2048 游戏 - 在线玩 — Mozilla Firefox"
-
-# Route: "A" for VLM->TextLLM pipeline, "B" for VLM-only with tools
-route = "B"
+# window_title = "2048 游戏 - 在线玩 — Mozilla Firefox"
+window_title = "Play Sokoban Online — A Fresh Take on the Classic Puzzle Challenge — Mozilla Firefox"
 
 [llm]
 # Using DMXAPI with a model that supports tool calling
 base_url = "https://www.dmxapi.cn/v1/"
 api_key = "${DMXAPI_API_KEY}"          # placeholder to read from .env file
-model = "gpt-5.2"
-
-# Tested models (2024-12-29, real 2048 game test with 10 iterations):
-# Function Calling (native tool support):
-#   - qwen3-vl-plus           100% success, avg 3.18s (fastest, recommended)
-#   - gemini-3-flash-preview  100% success, avg 3.55s (fast, recommended)
-#   - gpt-4o                  100% success, avg 4.24s (uses text fallback sometimes)
-#   - gpt-5.2                 100% success, avg 7.64s (medium speed)
-#   - gemini-2.5-flash         90% success, avg 10.32s (occasional timeout)
-#   - claude-opus-4-5-20251101-thinking    100% success, avg 17.48s (slow)
-#   - claude-sonnet-4-5-20250929-thinking  (slow, ~13s avg)
-#
-# Text Parsing (fallback mode, parses action from text):
-#   - grok-4.1-fast
-#   - GLM-4.1V-Thinking-Flash
-#
-# Not recommended:
-#   - glm-4.6v (unstable)
-#   - gpt-5 (token limit issues)
+model = "qwen3-vl-plus"
 
 [mcp]
 server_url = "http://localhost:8008"
 
 [safety]
 # Maximum iterations before auto-stop (0 for unlimited)
-max_iterations = 10 # 10 as default for testing
+max_iterations = 5 # 10 as default for testing
 
 [logging]
 # Log level: "DEBUG", "INFO", "WARNING", "ERROR"
